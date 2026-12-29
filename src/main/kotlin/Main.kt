@@ -3,29 +3,52 @@ package parking
 import java.util.Scanner
 
 fun main() {
-    val parkingLot = mutableListOf<Car>()
     val scanner = Scanner(System.`in`)
-    parkingLot.add(Car("AAAAAAAA", "Black"))
+    while (true){
+        val action = scanner.next()
 
-    val action = scanner.next()
+        when (action){
+            "exit" -> break
 
-    when(action){
-        "park" -> {
-            val number = scanner.next()
-            val color = scanner.next()
-            parkingLot.add(Car(number, color))
-            println("$color car parked in spot ${parkingLot.size}.")
-        }
-        "leave" ->{
-            val spot = scanner.nextInt()
-            if (parkingLot.size >= spot) {
-                parkingLot.removeAt(spot - 1)
-                println("Spot $spot is free.")
-            } else{
-                println("There is no car in spot $spot.")
+            "park" -> {
+                val carNumber = scanner.next()
+                val color = scanner.next()
+                ParkingLot.parkCar(carNumber, color)
             }
+
+            "leave" -> {
+                val spot = scanner.nextInt()
+                ParkingLot.leave(spot)
+            }
+        }
+
+
+    }
+}
+
+object ParkingLot{
+    val lotArea = MutableList(20){ Car() }
+
+    fun parkCar(carNumber : String, color : String){
+        for (i in 0..19) {
+            if (lotArea[i].number == "") {
+                lotArea[i] = Car(carNumber, color)
+                println("$color car parked in spot ${i + 1}.")
+                return
+            }
+        }
+
+        println("Sorry, the parking lot is full.")
+    }
+
+    fun leave(spot : Int){
+        if (lotArea[spot - 1].number != "") {
+            lotArea[spot - 1] = Car()
+            println("Spot $spot is free.")
+        } else{
+            println("There is no car in spot $spot.")
         }
     }
 }
 
-data class Car(val number : String, val color : String)
+data class Car(val number : String = "", val color : String = "")
