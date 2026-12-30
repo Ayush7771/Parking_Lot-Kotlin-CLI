@@ -10,6 +10,11 @@ fun main() {
         when (action){
             "exit" -> break
 
+            "create" -> {
+                val size = scanner.nextInt()
+                ParkingLot.create(size)
+            }
+
             "park" -> {
                 val carNumber = scanner.next()
                 val color = scanner.next()
@@ -20,6 +25,8 @@ fun main() {
                 val spot = scanner.nextInt()
                 ParkingLot.leave(spot)
             }
+
+            "status" -> ParkingLot.status()
         }
 
 
@@ -27,10 +34,28 @@ fun main() {
 }
 
 object ParkingLot{
-    val lotArea = MutableList(20){ Car() }
+    var lotSize = 0
+
+    val lotArea = mutableListOf<Car>()
+
+    fun create(size : Int){
+        if (size > 0) {
+            lotSize = size
+            lotArea.clear()
+            repeat(lotSize) {
+                lotArea.add(Car())
+            }
+            println("Created a parking lot with $size spots.")
+        }
+    }
+
 
     fun parkCar(carNumber : String, color : String){
-        for (i in 0..19) {
+        if (lotSize == 0){
+            println("Sorry, a parking lot has not been created.")
+            return
+        }
+        for (i in 0..<lotSize) {
             if (lotArea[i].number == "") {
                 lotArea[i] = Car(carNumber, color)
                 println("$color car parked in spot ${i + 1}.")
@@ -42,11 +67,31 @@ object ParkingLot{
     }
 
     fun leave(spot : Int){
+        if (lotSize == 0){
+            println("Sorry, a parking lot has not been created.")
+            return
+        }
         if (lotArea[spot - 1].number != "") {
             lotArea[spot - 1] = Car()
             println("Spot $spot is free.")
         } else{
             println("There is no car in spot $spot.")
+        }
+    }
+
+    fun status(){
+        if (lotSize == 0){
+            println("Sorry, a parking lot has not been created.")
+            return
+        }
+        if (lotArea.count { it.number != "" } == 0) {
+            println("Parking lot is empty.")
+            return
+        }
+        for (i in lotArea.sortedBy { it.number }.indices){
+            if (lotArea[i].number != "" ){
+                println("${i + 1} ${lotArea[i].number} ${lotArea[i].color}")
+            }
         }
     }
 }
